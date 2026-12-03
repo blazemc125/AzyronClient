@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "azyronclient",
+  "version": "${version}",
+  "name": "AZYRON CLIENT",
+  "description": "AZYRON CLIENT V2.5.1 \u2014 Performance Center, low-end profiles, FPS/CPS/Ping HUD, keystrokes, armor, coordinates, crosshair, zoom, sprint, cosmetics, mod manager, screenshots and profiles. Minecraft 1.21.x.",
+  "authors": [
+    "JIGNESH GAMING"
+  ],
+  "contact": {
+    "homepage": "https://github.com/blazemc125/AzyronClient",
+    "issues": "https://github.com/blazemc125/AzyronClient/issues",
+    "sources": "https://github.com/blazemc125/AzyronClient"
+  },
+  "license": "MIT",
+  "icon": "assets/azyronclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.jiggneshgaming.azyron.AzyronClientMod"
+    ]
+  },
+  "mixins": [
+    "azyronclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${minecraft_dep}",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "sodium": "Optional but recommended on desktop for maximum FPS.",
+    "lithium": "Optional but recommended for server-side tick optimization.",
+    "ferrite-core": "Optional but recommended for memory reduction.",
+    "entityculling": "Optional but recommended to cull hidden entities.",
+    "moreculling": "Optional; included in version-targeted packs only when a compatible Fabric build exists.",
+    "immediatelyfast": "Optional; included only when Modrinth has a compatible Fabric build for this Minecraft version.",
+    "modernfix": "Optional; included only when Modrinth has a compatible Fabric build for this Minecraft version.",
+    "dynamic-fps": "Optional; not bundled because AZYRON CLIENT already has a built-in unfocused-FPS limiter."
+  },
+  "custom": {
+    "modmenu:client_side_only": true
+  },
+  "accessWidener": "azyronclient.accesswidener"
+}

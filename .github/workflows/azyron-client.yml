@@ -1,0 +1,118 @@
+name: AZYRON CLIENT
+
+# Builds the AZYRON CLIENT V2 Fabric mod in azyronclient/ against EVERY
+# supported Minecraft Java version (the full 1.21 release line — see
+# azyronclient/gradle/versions/*.properties).
+#
+# One product, one feature set: the build differs only in the toolchain pins
+# (gradle/versions/<mc>.properties) and the input-API shim selected by
+# mc_profile (modern = 1.21.9..1.21.11, legacy = 1.21..1.21.8).
+#
+# Runs the offline core self-test first (fast gate), then a full Loom build
+# per target version, packages a .mrpack per version and uploads one CI
+# artifact per version. It never creates, edits, or publishes a GitHub release;
+# release publication requires separate explicit maintainer approval.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'azyronclient/**'
+      - '.github/workflows/azyron-client.yml'
+
+permissions:
+  contents: read
+
+env:
+  MOD_DIR: azyronclient
+
+jobs:
+  core-tests:
+    name: Core self-tests (offline)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile core library
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          rm -rf build/ci-core
+          mkdir -p build/ci-core
+          find src/main/java/com/jiggneshgaming/azyron/core -name '*.java' > build/core-sources.txt
+          javac -encoding UTF-8 -nowarn -d build/ci-core @build/core-sources.txt
+      - name: Compile and run CoreSelfTest
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          javac -encoding UTF-8 -nowarn -cp build/ci-core -d build/ci-core testing/CoreSelfTest.java
+          java -cp build/ci-core CoreSelfTest
+
+  build:
+    name: Build MC ${{ matrix.mc }}
+    needs: core-tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc:
+          - '1.21'
+          - '1.21.1'
+          - '1.21.2'
+          - '1.21.3'
+          - '1.21.4'
+          - '1.21.5'
+          - '1.21.6'
+          - '1.21.7'
+          - '1.21.8'
+          - '1.21.9'
+          - '1.21.10'
+          - '1.21.11'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Refresh Fabric version pins (MC ${{ matrix.mc }})
+        working-directory: ${{ env.MOD_DIR }}
+        run: python3 scripts/update_pins.py --properties gradle/versions/${{ matrix.mc }}.properties
+      - name: Build the Fabric mod (MC ${{ matrix.mc }})
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew build -Pmc_version=${{ matrix.mc }} --stacktrace 2>&1 | tee /tmp/azyron-build-${{ matrix.mc }}.log
+      - name: Show resolved pins
+        working-directory: ${{ env.MOD_DIR }}
+        run: ./gradlew printPins -Pmc_version=${{ matrix.mc }}
+      - name: Package .mrpack and release JAR (MC ${{ matrix.mc }})
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          set -euo pipefail
+          MC=${{ matrix.mc }}
+          LOADER=$(grep '^loader_version=' gradle/versions/$MC.properties | cut -d= -f2)
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)+mc$MC
+          JAR=$(ls build/libs/azyronclient-*+mc${MC}.jar | grep -v -E 'sources|dev' | head -1)
+          mkdir -p dist
+          python3 scripts/make_mrpack.py \
+            --jar "$JAR" \
+            --out "dist/azyron-client-${VERSION}.mrpack" \
+            --mc "$MC" --version "$VERSION" --loader "$LOADER" \
+            --icon docs/azyron-icon-256.png
+          cp "$JAR" "dist/"
+          ls -la dist
+      - name: Upload artifact (MC ${{ matrix.mc }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: azyron-client-mc${{ matrix.mc }}
+          path: |
+            ${{ env.MOD_DIR }}/dist/azyron-client-*+mc${{ matrix.mc }}.mrpack
+            ${{ env.MOD_DIR }}/dist/azyron-client-*+mc${{ matrix.mc }}.mrpack.compatibility.json
+            ${{ env.MOD_DIR }}/dist/azyronclient-*+mc${{ matrix.mc }}.jar
+          if-no-files-found: error
