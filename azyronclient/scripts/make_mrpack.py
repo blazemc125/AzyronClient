@@ -66,8 +66,8 @@ def latest_version_file(slug, mc):
     if not versions:
         return None
     for version in versions:
-        if version.get("project_id") and version.get("project_id") != slug:
-            continue
+        # The endpoint is already scoped to this project; project_id is a UUID,
+        # not the user-facing slug, so do not compare it to `slug`.
         loaders = version.get("loaders") or []
         if loaders and "fabric" not in loaders:
             continue
