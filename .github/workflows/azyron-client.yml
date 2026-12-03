@@ -94,9 +94,9 @@ jobs:
         run: |
           LOG=/tmp/azyron-build-${{ matrix.mc }}.log
           if [ -f "$LOG" ]; then
-            grep -E 'error:|What went wrong|Execution failed|Could not resolve|Could not find|No matching|BUILD FAILED|^\* Exception' "$LOG" | tail -n 60 | while IFS= read -r line; do
+            tail -n 40 "$LOG" | while IFS= read -r line; do
               safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g')
-              printf '::error::%s\n' "$safe"
+              printf '::error::BUILD LOG: %s\n' "$safe"
             done
             tail -n 100 "$LOG"
           else
