@@ -88,6 +88,27 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           ./gradlew build -Pmc_version=${{ matrix.mc }} --stacktrace 2>&1 | tee /tmp/azyron-build-${{ matrix.mc }}.log
+      - name: Surface build failure details
+        if: failure()
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          LOG=/tmp/azyron-build-${{ matrix.mc }}.log
+          if [ -f "$LOG" ]; then
+            grep -E 'error:|What went wrong|Execution failed|Could not resolve|Could not find|No matching|BUILD FAILED|^\* Exception' "$LOG" | tail -n 60 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g')
+              printf '::error::%s\n' "$safe"
+            done
+            tail -n 100 "$LOG"
+          else
+            echo 'Gradle did not create a log file.'
+          fi
+      - name: Upload failed Gradle log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azyron-build-log-mc${{ matrix.mc }}
+          path: /tmp/azyron-build-${{ matrix.mc }}.log
+          if-no-files-found: ignore
       - name: Show resolved pins
         working-directory: ${{ env.MOD_DIR }}
         run: ./gradlew printPins -Pmc_version=${{ matrix.mc }}
