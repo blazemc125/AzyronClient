@@ -114,10 +114,6 @@ tasks.register('generateAzyronBuildInfo') {
     }
 }
 
-tasks.named('sourcesJar') {
-    dependsOn tasks.named('generateAzyronBuildInfo')
-}
-
 processResources {
     dependsOn tasks.named('generateAzyronBuildInfo')
     inputs.property 'version', project.version
@@ -138,6 +134,10 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.toVersion(project.java_version)
     targetCompatibility = JavaVersion.toVersion(project.java_version)
+}
+
+tasks.named('sourcesJar') {
+    dependsOn tasks.named('generateAzyronBuildInfo')
 }
 
 jar {
