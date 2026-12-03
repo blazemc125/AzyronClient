@@ -66,10 +66,12 @@ def latest_version_file(slug, mc):
     if not versions:
         return None
     for version in versions:
-        # The endpoint is already scoped to this project; project_id is a UUID,
-        # not the user-facing slug, so do not compare it to `slug`.
+        # Filter the returned metadata ourselves as well as on the API query;
+        # Modrinth may include adjacent compatible versions in filtered results.
+        if mc not in (version.get("game_versions") or []):
+            continue
         loaders = version.get("loaders") or []
-        if loaders and "fabric" not in loaders:
+        if "fabric" not in loaders:
             continue
         jar_files = [file_info for file_info in version.get("files", [])
                      if file_info.get("filename", "").endswith(".jar")]
@@ -108,7 +110,7 @@ def main():
         "minecraft_version": args.mc,
         "fabric_loader": args.loader,
         "mods": [],
-        "required_mods": ["fabric-api", "sodium", "lithium", "ferrite-core"],
+        "required_mods": ["fabric-api"],
     }
 
     with open(args.jar, "rb") as handle:
@@ -140,6 +142,8 @@ def main():
                     "status": "included",
                     "version_id": version_info.get("id"),
                     "version_number": version_info.get("version_number"),
+                    "game_versions": version_info.get("game_versions", []),
+                    "loaders": version_info.get("loaders", []),
                     "filename": file_info["filename"],
                     "sha1_verified": bool(expected_sha1),
                     "environment": environment,
