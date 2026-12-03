@@ -49,6 +49,24 @@ jobs:
           javac -encoding UTF-8 -nowarn -cp build/ci-core -d build/ci-core testing/CoreSelfTest.java
           java -cp build/ci-core CoreSelfTest
 
+  future-target-probe:
+    name: Probe Minecraft 26.2/26.3 metadata (not support verification)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check Mojang, Yarn, Fabric Loader and Fabric API metadata
+        working-directory: ${{ env.MOD_DIR }}
+        run: python3 scripts/probe_future_versions.py
+      - name: Upload metadata-only probe report
+        uses: actions/upload-artifact@v4
+        with:
+          name: azyron-mc26-metadata-probe
+          path: ${{ env.MOD_DIR }}/build/future-version-probe.json
+          if-no-files-found: error
+
   build:
     name: Build MC ${{ matrix.mc }}
     needs: core-tests
