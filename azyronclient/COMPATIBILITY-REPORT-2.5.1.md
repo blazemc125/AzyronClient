@@ -2,7 +2,7 @@
 
 ## Verified builds
 
-GitHub Actions run [47117706091](https://github.com/blazemc125/AzyronClient/actions/runs/47117706091) completed successfully. It ran Temurin Java 21, the repository's Gradle 8.14.5 wrapper, Loom 1.13.6, refreshed per-target Fabric pins, compiled/package-built each target, created a target `.mrpack`, uploaded an artifact containing the actual JAR and compatibility JSON, and ran the official-metadata probe for 26.2/26.3. Core self-tests also passed.
+GitHub Actions run [47118893855](https://github.com/blazemc125/AzyronClient/actions/runs/47118893855) completed successfully. It ran Temurin Java 21, the repository's Gradle 8.14.5 wrapper, Loom 1.13.6, refreshed per-target Fabric pins, compiled/package-built each target, created a target `.mrpack`, uploaded an artifact containing the actual JAR and compatibility JSON, and ran the official-metadata probe for 26.2/26.3. Core self-tests also passed.
 
 | Minecraft | Profile | Loom build/package | Notes |
 |---|---|---:|---|
@@ -25,7 +25,7 @@ Build success means the real Loom compile, JAR task, sources JAR task, remap tas
 
 A CI metadata-only probe checked Mojang's official version manifest and Fabric metadata. It found both 26.2 and 26.3 listed as official releases. Fabric metadata had loader entries and exact-suffix Fabric API metadata entries (counts: 255 loader rows for each target; 35 Fabric API rows for 26.2 and 44 for 26.3), but **zero Yarn mapping versions** for either target. Those metadata counts are availability signals only, not a compatibility guarantee. No 26.2/26.3 Gradle target was added, and no AZYRON source build or runtime test passed for either version. Therefore **AZYRON CLIENT V2.5.1 does not support Minecraft 26.2 or 26.3**.
 
-The full metadata probe JSON is available in the CI artifact [azyron-mc26-metadata-probe](https://api.github.com/repos/blazemc125/AzyronClient/actions/artifacts/15725809084/zip). The current source is Yarn-mapped and uses 1.21-era Minecraft/Fabric APIs. Fabric Loader or Fabric API metadata by itself cannot establish source compatibility. A port needs mappings, source/API migration, a successful target-specific Loom build, packaging checks, and runtime testing before support can be claimed.
+The full metadata probe JSON is available in the CI artifact [azyron-mc26-metadata-probe](https://api.github.com/repos/blazemc125/AzyronClient/actions/artifacts/15727835462/zip). The current source is Yarn-mapped and uses 1.21-era Minecraft/Fabric APIs. Fabric Loader or Fabric API metadata by itself cannot establish source compatibility. A port needs mappings, source/API migration, a successful target-specific Loom build, packaging checks, and runtime testing before support can be claimed.
 
 ## Dependency resolution and package rules
 
