@@ -17,7 +17,13 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'azyronclient/**'
+      - 'azyronclient/build.gradle'
+      - 'azyronclient/gradle.properties'
+      - 'azyronclient/gradle/**'
+      - 'azyronclient/src/**'
+      - 'azyronclient/scripts/**'
+      - 'azyronclient/testing/**'
+      - 'azyronclient/docs/**'
       - '.github/workflows/azyron-client.yml'
 
 permissions:
