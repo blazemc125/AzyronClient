@@ -230,7 +230,8 @@ jobs:
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'status=$?; echo "::error title=Direct-JAR publisher::Command failed at line ${LINENO} (exit ${status})"; exit "$status"' ERR
           python3 - <<'PY'
           import glob
           import json
@@ -238,33 +239,43 @@ jobs:
           import re
           import zipfile
 
+          def fail(message):
+              escaped = str(message).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print("::error title=Direct-JAR validation::" + escaped, flush=True)
+              raise SystemExit(1)
+
           root = "azyronclient/downloads/v2.5.1"
           targets = ["1.21", "1.21.1", "1.21.2", "1.21.3", "1.21.4", "1.21.5",
                      "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]
           jars = sorted(glob.glob(os.path.join(root, "*.jar")))
           expected = {"azyronclient-2.5.1+mc%s.jar" % mc for mc in targets}
           found = {os.path.basename(path) for path in jars}
+          print("Direct JAR directory: %s" % os.path.abspath(root), flush=True)
+          print("Found JARs: %r" % sorted(found), flush=True)
           if found != expected:
-              raise SystemExit("Expected exactly 12 versioned JARs; missing=%r unexpected=%r" %
-                               (sorted(expected - found), sorted(found - expected)))
+              fail("Expected exactly 12 versioned JARs; missing=%r unexpected=%r" %
+                   (sorted(expected - found), sorted(found - expected)))
           for mc in targets:
               filename = "azyronclient-2.5.1+mc%s.jar" % mc
               path = os.path.join(root, filename)
-              with zipfile.ZipFile(path) as jar:
-                  bad = jar.testzip()
-                  if bad:
-                      raise SystemExit("Corrupt JAR %s (bad entry %s)" % (filename, bad))
-                  metadata = json.loads(jar.read("fabric.mod.json"))
-                  version = metadata.get("version", "")
-                  minecraft = metadata.get("depends", {}).get("minecraft", "")
-                  info = jar.read("azyron-version.properties").decode("utf-8")
-                  if version != "2.5.1+mc%s" % mc:
-                      raise SystemExit("Wrong mod version in %s: %r" % (filename, version))
-                  if mc not in minecraft:
-                      raise SystemExit("Wrong Minecraft dependency in %s: %r" % (filename, minecraft))
-                  if not re.search(r"^minecraft_version=%s$" % re.escape(mc), info, re.MULTILINE):
-                      raise SystemExit("Wrong generated Minecraft version in %s" % filename)
-              print("Validated direct JAR: %s (%d bytes)" % (filename, os.path.getsize(path)))
+              try:
+                  with zipfile.ZipFile(path) as jar:
+                      bad = jar.testzip()
+                      if bad:
+                          fail("Corrupt JAR %s (bad entry %s)" % (filename, bad))
+                      metadata = json.loads(jar.read("fabric.mod.json"))
+                      version = metadata.get("version", "")
+                      minecraft = metadata.get("depends", {}).get("minecraft", "")
+                      info = jar.read("azyron-version.properties").decode("utf-8")
+                      if version != "2.5.1+mc%s" % mc:
+                          fail("Wrong mod version in %s: %r" % (filename, version))
+                      if mc not in minecraft:
+                          fail("Wrong Minecraft dependency in %s: %r" % (filename, minecraft))
+                      if not re.search(r"^minecraft_version=%s$" % re.escape(mc), info, re.MULTILINE):
+                          fail("Wrong generated Minecraft version in %s" % filename)
+              except Exception as exc:
+                  fail("Could not validate %s: %s: %s" % (filename, type(exc).__name__, exc))
+              print("Validated direct JAR: %s (%d bytes)" % (filename, os.path.getsize(path)), flush=True)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
