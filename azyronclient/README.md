@@ -18,9 +18,26 @@ A single Fabric JAR cannot currently cover all 12 supported game versions reliab
 
 ## Install
 
-Download the matching artifact ZIP for your Minecraft version from the [verified CI run](https://github.com/blazemc125/AzyronClient/actions/runs/47118893855) (release publishing is intentionally awaiting maintainer approval). Extract the JAR from the ZIP; this is a build artifact, not a GitHub release.
+Download the matching **direct `.jar`** for your Minecraft version below. These links serve the actual JAR file, not a ZIP; each was validated in [successful CI run 47129898002](https://github.com/blazemc125/AzyronClient/actions/runs/47129898002). Place only the matching version in that instance's `mods/` folder.
 
-- `azyronclient-2.5.1+mc<version>.jar` → put in that instance's `mods/` folder.
+| Minecraft | Direct JAR download |
+|---|---|
+| 1.21 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.jar) |
+| 1.21.1 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.1.jar) |
+| 1.21.2 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.2.jar) |
+| 1.21.3 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.3.jar) |
+| 1.21.4 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.4.jar) |
+| 1.21.5 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.5.jar) |
+| 1.21.6 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.6.jar) |
+| 1.21.7 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.7.jar) |
+| 1.21.8 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.8.jar) |
+| 1.21.9 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.9.jar) |
+| 1.21.10 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.10.jar) |
+| 1.21.11 | [Download](https://raw.githubusercontent.com/blazemc125/AzyronClient/arena/c6abecde-azyronclient/azyronclient/downloads/v2.5.1/azyronclient-2.5.1+mc1.21.11.jar) |
+
+If you prefer the `.mrpack`, use the [Actions artifact ZIP from the verified run](https://github.com/blazemc125/AzyronClient/actions/runs/47129898002) and choose the artifact for your exact Minecraft version. Release publication is still awaiting maintainer approval.
+
+- `azyronclient-2.5.1+mc<version>.jar` → direct JAR for the matching instance's `mods/` folder.
 - `azyron-client-2.5.1+mc<version>.mrpack` → import into a Modrinth-compatible launcher. Each package targets only its named Minecraft version and includes the actual compiled client JAR plus only compatible dependencies confirmed by Modrinth for that version.
 - `*.mrpack.compatibility.json` → exact dependency compatibility/inclusion report for that package.
 
