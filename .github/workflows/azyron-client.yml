@@ -9,9 +9,10 @@ name: AZYRON CLIENT
 # mc_profile (modern = 1.21.9..1.21.11, legacy = 1.21..1.21.8).
 #
 # Runs the offline core self-test first (fast gate), then a full Loom build
-# per target version, packages a .mrpack per version and uploads one CI
-# artifact per version. It never creates, edits, or publishes a GitHub release;
-# release publication requires separate explicit maintainer approval.
+# per target version, packages a .mrpack, uploads a JAR-only artifact, and
+# publishes validated direct-download JAR files into azyronclient/downloads/.
+# It never creates, edits, or publishes a GitHub release; release publication
+# requires separate explicit maintainer approval.
 
 on:
   workflow_dispatch:
@@ -200,3 +201,77 @@ jobs:
             ${{ env.MOD_DIR }}/dist/azyron-client-*+mc${{ matrix.mc }}.mrpack.compatibility.json
             ${{ env.MOD_DIR }}/dist/azyronclient-*+mc${{ matrix.mc }}.jar
           if-no-files-found: error
+      - name: Upload JAR-only CI artifact (MC ${{ matrix.mc }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: azyron-jar-mc${{ matrix.mc }}
+          path: ${{ env.MOD_DIR }}/dist/azyronclient-*+mc${{ matrix.mc }}.jar
+          if-no-files-found: error
+
+  publish-direct-jars:
+    name: Publish validated JARs as direct repository downloads
+    needs: build
+    if: success() && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - name: Download the JAR-only artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: azyron-jar-mc*
+          path: azyronclient/downloads/v2.5.1
+          merge-multiple: true
+      - name: Validate and commit direct-download JARs
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob
+          import json
+          import os
+          import re
+          import zipfile
+
+          root = "azyronclient/downloads/v2.5.1"
+          targets = ["1.21", "1.21.1", "1.21.2", "1.21.3", "1.21.4", "1.21.5",
+                     "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"]
+          jars = sorted(glob.glob(os.path.join(root, "*.jar")))
+          expected = {"azyronclient-2.5.1+mc%s.jar" % mc for mc in targets}
+          found = {os.path.basename(path) for path in jars}
+          if found != expected:
+              raise SystemExit("Expected exactly 12 versioned JARs; missing=%r unexpected=%r" %
+                               (sorted(expected - found), sorted(found - expected)))
+          for mc in targets:
+              filename = "azyronclient-2.5.1+mc%s.jar" % mc
+              path = os.path.join(root, filename)
+              with zipfile.ZipFile(path) as jar:
+                  bad = jar.testzip()
+                  if bad:
+                      raise SystemExit("Corrupt JAR %s (bad entry %s)" % (filename, bad))
+                  metadata = json.loads(jar.read("fabric.mod.json"))
+                  version = metadata.get("version", "")
+                  minecraft = metadata.get("depends", {}).get("minecraft", "")
+                  info = jar.read("azyron-version.properties").decode("utf-8")
+                  if version != "2.5.1+mc%s" % mc:
+                      raise SystemExit("Wrong mod version in %s: %r" % (filename, version))
+                  if mc not in minecraft:
+                      raise SystemExit("Wrong Minecraft dependency in %s: %r" % (filename, minecraft))
+                  if not re.search(r"^minecraft_version=%s$" % re.escape(mc), info, re.MULTILINE):
+                      raise SystemExit("Wrong generated Minecraft version in %s" % filename)
+              print("Validated direct JAR: %s (%d bytes)" % (filename, os.path.getsize(path)))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add azyronclient/downloads/v2.5.1/*.jar
+          if git diff --cached --quiet; then
+            echo "Direct JARs already match the current successful build."
+            exit 0
+          fi
+          git commit -m "build: refresh V2.5.1 direct-download JARs"
+          git push origin "HEAD:${TARGET_BRANCH}"
