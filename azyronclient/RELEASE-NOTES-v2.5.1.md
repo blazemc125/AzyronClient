@@ -20,6 +20,6 @@
 
 ## Verification and publishing
 
-- CI core self-tests and all 12 version builds are the acceptance checks for this update.
+- CI core self-tests and all 12 target builds passed in GitHub Actions run [47116517030](https://github.com/blazemc125/AzyronClient/actions/runs/47116517030).
 - A successful build verifies compilation/package construction only. No Minecraft client launch, long-play session, low-memory stress run, Android device test or real FPS benchmark is claimed by this release.
 - No GitHub release is created or existing release asset overwritten as part of this update. Release publication requires the maintainer's approval.

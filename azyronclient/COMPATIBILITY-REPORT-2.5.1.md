@@ -2,7 +2,7 @@
 
 ## Verified builds
 
-GitHub Actions run **47115248093** completed successfully for the same AZYRON V2.5.1 Java sources. It ran Temurin Java 21, the repository's Gradle 8.14.5 wrapper, Loom 1.13.6, refreshed per-target Fabric pins, compiled/package-built each target, created a target `.mrpack`, and uploaded an artifact containing the actual JAR and compatibility JSON. Core self-tests also passed. The follow-up CI run includes a read-only Minecraft 26.x metadata probe and caps matrix parallelism to reduce Maven Central throttling; see the build report for final run status.
+GitHub Actions run [47116517030](https://github.com/blazemc125/AzyronClient/actions/runs/47116517030) completed successfully. It ran Temurin Java 21, the repository's Gradle 8.14.5 wrapper, Loom 1.13.6, refreshed per-target Fabric pins, compiled/package-built each target, created a target `.mrpack`, uploaded an artifact containing the actual JAR and compatibility JSON, and ran the official-metadata probe for 26.2/26.3. Core self-tests also passed.
 
 | Minecraft | Profile | Loom build/package | Notes |
 |---|---|---:|---|

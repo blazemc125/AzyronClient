@@ -18,7 +18,7 @@ A single Fabric JAR cannot currently cover all 12 supported game versions reliab
 
 ## Install
 
-Download the matching artifact ZIP for your Minecraft version from the [verified CI run](https://github.com/blazemc125/AzyronClient/actions/runs/47115248093) (release publishing is intentionally awaiting maintainer approval). Extract the JAR from the ZIP; this is a build artifact, not a GitHub release.
+Download the matching artifact ZIP for your Minecraft version from the [verified CI run](https://github.com/blazemc125/AzyronClient/actions/runs/47116517030) (release publishing is intentionally awaiting maintainer approval). Extract the JAR from the ZIP; this is a build artifact, not a GitHub release.
 
 - `azyronclient-2.5.1+mc<version>.jar` → put in that instance's `mods/` folder.
 - `azyron-client-2.5.1+mc<version>.mrpack` → import into a Modrinth-compatible launcher. Each package targets only its named Minecraft version and includes the actual compiled client JAR plus only compatible dependencies confirmed by Modrinth for that version.
