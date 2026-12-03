@@ -114,7 +114,7 @@ jobs:
       - name: Show resolved pins
         working-directory: ${{ env.MOD_DIR }}
         run: ./gradlew printPins -Pmc_version=${{ matrix.mc }}
-      - name: Package .mrpack and release JAR (MC ${{ matrix.mc }})
+      - name: Package per-version .mrpack and JAR (MC ${{ matrix.mc }})
         working-directory: ${{ env.MOD_DIR }}
         run: |
           set -euo pipefail
@@ -127,9 +127,32 @@ jobs:
             --jar "$JAR" \
             --out "dist/azyron-client-${VERSION}.mrpack" \
             --mc "$MC" --version "$VERSION" --loader "$LOADER" \
-            --icon docs/azyron-icon-256.png
+            --icon docs/azyron-icon-256.png 2>&1 | tee /tmp/azyron-package-${MC}.log
           cp "$JAR" "dist/"
           ls -la dist
+      - name: Surface package failure details
+        if: failure()
+        working-directory: ${{ env.MOD_DIR }}
+        run: |
+          LOG=/tmp/azyron-package-${{ matrix.mc }}.log
+          if [ -f "$LOG" ]; then
+            python3 - "$LOG" <<'PY'
+          import pathlib, sys
+          text = pathlib.Path(sys.argv[1]).read_text(errors='replace')[-20000:]
+          escaped = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error::FULL MODPACK FAILURE LOG: ' + escaped)
+          PY
+            tail -n 100 "$LOG"
+          else
+            echo 'No modpack log was created; packaging failed before the script started.'
+          fi
+      - name: Upload failed modpack log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: azyron-pack-log-mc${{ matrix.mc }}
+          path: /tmp/azyron-package-${{ matrix.mc }}.log
+          if-no-files-found: ignore
       - name: Upload artifact (MC ${{ matrix.mc }})
         uses: actions/upload-artifact@v4
         with:
