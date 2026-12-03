@@ -16,7 +16,7 @@
 - Preserves the existing 12 build targets: Minecraft 1.21, 1.21.1–1.21.11.
 - Adds per-target modpack dependency sidecars. ImmediatelyFast and ModernFix are optional and included only when an exact-game-version Fabric file is published; internal Dynamic FPS is used instead of bundling a duplicate.
 - Version-specific JARs and `.mrpack`s are produced from the same AZYRON CLIENT project and source. A single binary covering all 12 game releases is not claimed.
-- Minecraft 26.2 and 26.3 are not included in the supported matrix. Yarn mappings/source/API compatibility has not been established for this codebase. They are not advertised as supported.
+- Minecraft 26.2 and 26.3 are official Mojang releases and Fabric Loader/Fabric API metadata exists, but the CI metadata probe found no Yarn mappings for either target. No AZYRON 26.x build or runtime test has succeeded; they remain unsupported and are not advertised as compatible.
 
 ## Verification and publishing
 

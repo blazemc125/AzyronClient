@@ -1,6 +1,6 @@
 # AZYRON CLIENT — Testing Report
 
-> **Historical report for the earlier V2.0.0 / 1.21.11 state.** Its recorded 64/64 self-test and stub compile are not verification of V2.5.1. For V2.5.1, Python syntax/JSON checks and `git diff --check` passed in the current sandbox, but Java/Gradle tests and all Minecraft builds remain **not run** because no `java` executable/JDK is available. See `COMPATIBILITY-REPORT-2.5.1.md` and `PERFORMANCE-REPORT-2.5.1.md` for current scope and limitations.
+> **Historical report for the earlier V2.0.0 / 1.21.11 state.** Its recorded 64/64 self-test and stub compile are not verification of V2.5.1. For V2.5.1, the dependency-free core self-tests passed and the real GitHub-hosted Loom matrix passed for Minecraft 1.21 plus 1.21.1–1.21.11 in CI run [47115248093](https://github.com/blazemc125/AzyronClient/actions/runs/47115248093). Java 21 and Gradle 8.14.5/Loom 1.13.6 were used there. No client runtime/device/performance benchmark was performed. The sandbox has a Java runtime but no `javac`; local builds use the CI runner. See `BUILD-REPORT-2.5.1.md`, `COMPATIBILITY-REPORT-2.5.1.md` and `PERFORMANCE-REPORT-2.5.1.md` for current detail.
 
 **Date:** 2026-11-17
 **Scope:** `azyronclient/` — Fabric mod for Minecraft 1.21.11

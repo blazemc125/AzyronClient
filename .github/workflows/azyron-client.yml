@@ -73,6 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         mc:
           - '1.21'
@@ -105,7 +106,20 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew build -Pmc_version=${{ matrix.mc }} --stacktrace 2>&1 | tee /tmp/azyron-build-${{ matrix.mc }}.log
+          LOG=/tmp/azyron-build-${{ matrix.mc }}.log
+          : > "$LOG"
+          for attempt in 1 2 3; do
+            if ./gradlew build -Pmc_version=${{ matrix.mc }} --stacktrace 2>&1 | tee -a "$LOG"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ] && grep -q 'Received status code 429' "$LOG"; then
+              echo "Maven Central returned HTTP 429; retrying after 15 seconds (attempt $attempt/3)."
+              sleep 15
+              continue
+            fi
+            exit 1
+          done
+          exit 1
       - name: Surface build failure details
         if: failure()
         working-directory: ${{ env.MOD_DIR }}

@@ -12,13 +12,13 @@
 
 ## Minecraft version compatibility
 
-The existing supported Java versions are preserved: Minecraft **1.21 through 1.21.11** (12 separate Loom builds). Minecraft 26.2 and 26.3 are **not included as supported builds**: this client source uses Yarn names and 1.21-era Minecraft/Fabric APIs; the required 26.x mappings/source migration and API adaptation have not been completed or verified. No compatibility is claimed for these versions.
+The existing supported versions are Minecraft **1.21 through 1.21.11** (12 separate Loom builds). A CI probe confirmed Minecraft 26.2 and 26.3 are listed as official Mojang releases and Fabric Loader/API metadata exists, but it found **zero Yarn mapping versions** for either. AZYRON source migration and successful 26.x builds/runtime tests do not exist, so 26.2/26.3 are **not supported**.
 
 A single Fabric JAR cannot currently cover all 12 supported game versions reliably because Minecraft and Fabric APIs/mappings differ. CI builds a version-matched JAR and `.mrpack` per supported Minecraft version from the same project/source. Do not place multiple version JARs in one `mods` folder.
 
 ## Install
 
-Download the matching artifact for your Minecraft version from the **CI run artifacts** (release publishing is intentionally awaiting maintainer approval):
+Download the matching artifact ZIP for your Minecraft version from the [verified CI run](https://github.com/blazemc125/AzyronClient/actions/runs/47115248093) (release publishing is intentionally awaiting maintainer approval). Extract the JAR from the ZIP; this is a build artifact, not a GitHub release.
 
 - `azyronclient-2.5.1+mc<version>.jar` → put in that instance's `mods/` folder.
 - `azyron-client-2.5.1+mc<version>.mrpack` → import into a Modrinth-compatible launcher. Each package targets only its named Minecraft version and includes the actual compiled client JAR plus only compatible dependencies confirmed by Modrinth for that version.
@@ -31,10 +31,10 @@ Install Fabric Loader for the same Minecraft version and Fabric API; the `.mrpac
 ```sh
 cd azyronclient
 ./gradlew build -Pmc_version=1.21.11
-python3 scripts/verify_local.py
+sh scripts/verify_local.sh
 ```
 
-The CI workflow builds all 12 supported 1.21.x versions, runs core self-tests, builds target-version modpacks, and uploads per-version JAR/package/report artifacts. A successful compile does not substitute for in-game or device testing.
+The CI workflow builds all 12 supported Minecraft versions (1.21 plus 1.21.1–1.21.11), runs core self-tests, builds target-version modpacks, and uploads per-version JAR/package/report artifacts. The [build report](BUILD-REPORT-2.5.1.md) records the latest successful matrix; the [compatibility report](COMPATIBILITY-REPORT-2.5.1.md) records the 26.x probe. A successful compile does not substitute for in-game or device testing.
 
 ## Honest verification limits
 
