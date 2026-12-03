@@ -35,9 +35,9 @@ USER_AGENT = "azyronclient-ci/2.5.1 (github.com/blazemc125/AzyronClient)"
 # slug -> (project name, environment) — environment: required on client
 OPTIMIZERS = [
     ("fabric-api", "required"),
-    ("sodium", "required"),
-    ("lithium", "required"),
-    ("ferrite-core", "required"),
+    ("sodium", "optional"),
+    ("lithium", "optional"),
+    ("ferrite-core", "optional"),
     ("entityculling", "optional"),
     ("moreculling", "optional"),
     ("immediatelyfast", "optional"),
